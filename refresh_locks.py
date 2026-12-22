@@ -13,7 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 WHEELTRACE = os.environ.get("WHEELTRACE", "wheeltrace")
-PROJECT = (HERE / "pyproject.toml").read_text()
+PROJECT = (HERE / "pyproject.toml").read_text("utf-8")
 LINUX_ONLY = "environments = [\"sys_platform == 'linux' and platform_machine == 'x86_64'\"]\n"
 # greenlet 3.1.1 was uploaded on 2024-09-20 from 17:07 to 18:21 UTC.
 VARIANTS = {
@@ -30,7 +30,7 @@ def main() -> None:
         folder = HERE / "locks" / name
         folder.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory() as temporary:
-            (Path(temporary) / "pyproject.toml").write_text(text)
+            (Path(temporary) / "pyproject.toml").write_text(text, encoding="utf-8")
             subprocess.run(["uv", "lock", "--quiet"], cwd=temporary, check=True)
             shutil.copy(Path(temporary) / "uv.lock", folder / "uv.lock")
             if name == "complete":
