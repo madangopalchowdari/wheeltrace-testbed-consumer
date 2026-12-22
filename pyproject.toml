@@ -1,0 +1,10 @@
+[project]
+name = "wheeltrace-testbed-consumer"
+version = "0"
+description = "Test project for WheelTrace. It pins real packages and has no code."
+requires-python = ">=3.12"
+dependencies = ["cryptography==44.0.0", "greenlet==3.1.1"]
+classifiers = ["Private :: Do Not Upload"]
+
+[tool.uv]
+package = false

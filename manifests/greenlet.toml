@@ -1,0 +1,13 @@
+schema = 1
+project = "greenlet"
+version = "3.1.1"
+
+[[targets]]
+id = "linux-py313"
+python = "3.13"
+platform = "manylinux_2_28_x86_64"
+
+[[targets]]
+id = "alpine-arm-py313"
+python = "3.13"
+platform = "musllinux_1_2_aarch64"

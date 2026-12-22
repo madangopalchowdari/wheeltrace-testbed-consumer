@@ -1,0 +1,8 @@
+schema = 1
+project = "greenlet"
+version = "3.1.1"
+
+[[targets]]
+id = "windows-py314"
+python = "3.14"
+platform = "win_amd64"

@@ -1,0 +1,8 @@
+schema = 1
+project = "greenlet"
+version = "3.1.1"
+
+[[targets]]
+id = "linux-py312"
+python = "3.12"
+platform = "manylinux_2_28_x86_64"

@@ -1,0 +1,105 @@
+title = "Consumer: real locks for cryptography and greenlet"
+
+[[case]]
+name = "Complete lock, per-Python wheels"
+why = "uv saved every greenlet file, so both systems are covered"
+check = ["--mode", "consumer", "--config", "manifests/greenlet.toml", "--registry", "snapshots/greenlet.json", "--lock", "locks/complete/uv.lock"]
+exit = 0
+checks = { availability = "listed", compatibility = "compatible", consumer = "covered" }
+findings = []
+
+[[case]]
+name = "Complete lock, abi3 wheels"
+why = "One cryptography wheel serves many Python versions"
+check = ["--mode", "consumer", "--config", "manifests/cryptography.toml", "--registry", "snapshots/cryptography.json", "--lock", "locks/complete/uv.lock"]
+exit = 0
+checks = { availability = "listed", compatibility = "compatible", consumer = "covered" }
+findings = []
+
+[[case]]
+name = "Lock made during the upload"
+why = "The upload of greenlet 3.1.1 took 74 minutes. A lock from minute 33 has no Alpine ARM wheel"
+check = ["--mode", "consumer", "--config", "manifests/greenlet.toml", "--registry", "snapshots/greenlet.json", "--lock", "derived/stale/uv.lock"]
+exit = 1
+checks = { availability = "listed", compatibility = "compatible", consumer = "lock_gap" }
+findings = ["LOCK_GAP"]
+
+[[case]]
+name = "The same lock with its cutoff"
+why = "`exclude-newer` may explain the missing wheel, so the answer is inconclusive"
+check = ["--mode", "consumer", "--config", "manifests/greenlet.toml", "--registry", "snapshots/greenlet.json", "--lock", "locks/during-upload/uv.lock"]
+exit = 2
+checks = { availability = "listed", compatibility = "compatible", consumer = "unknown" }
+findings = ["LOCK_FILTER_UNDECIDED"]
+
+[[case]]
+name = "Lock limited to one system"
+why = "`environments` may explain the missing wheel"
+check = ["--mode", "consumer", "--config", "manifests/greenlet.toml", "--registry", "snapshots/greenlet.json", "--lock", "locks/linux-only/uv.lock"]
+exit = 2
+checks = { availability = "listed", compatibility = "compatible", consumer = "unknown" }
+findings = ["LOCK_FILTER_UNDECIDED"]
+
+[[case]]
+name = "Old Python left out on purpose"
+why = "The lock needs Python 3.13, so it may omit the 3.12 file"
+check = ["--mode", "consumer", "--config", "manifests/greenlet-files.toml", "--registry", "snapshots/greenlet.json", "--lock", "locks/python-313/uv.lock"]
+exit = 0
+checks = { availability = "listed", consumer = "covered" }
+findings = ["LOCK_EXCLUDED", "UNEXPECTED_LISTED"]
+
+[[case]]
+name = "Old Python left out but needed"
+why = "The same omission is a gap for someone who runs Python 3.12"
+check = ["--mode", "consumer", "--config", "manifests/greenlet-py312.toml", "--registry", "snapshots/greenlet.json", "--lock", "locks/python-313/uv.lock"]
+exit = 1
+checks = { availability = "listed", compatibility = "compatible", consumer = "excluded" }
+findings = ["LOCK_EXCLUDED"]
+
+[[case]]
+name = "No wheel exists"
+why = "greenlet 3.1.1 has only source code for Python 3.14"
+check = ["--mode", "consumer", "--config", "manifests/greenlet-py314.toml", "--registry", "snapshots/greenlet.json", "--lock", "locks/complete/uv.lock"]
+exit = 1
+checks = { availability = "absent", compatibility = "source_only", consumer = "deferred" }
+findings = ["ABSENT", "TARGET_SOURCE_ONLY"]
+
+[[case]]
+name = "pylock.toml"
+why = "A real `uv export` covers both systems"
+check = ["--mode", "consumer", "--config", "manifests/greenlet.toml", "--registry", "snapshots/greenlet.json", "--lock", "locks/pylock.toml"]
+exit = 0
+checks = { availability = "listed", compatibility = "compatible", consumer = "covered" }
+findings = []
+
+[[case]]
+name = "pylock.toml with an omission"
+why = "The format does not record why a file is missing"
+check = ["--mode", "consumer", "--config", "manifests/greenlet.toml", "--registry", "snapshots/greenlet.json", "--lock", "derived/pylock-short/pylock.toml"]
+exit = 2
+checks = { availability = "listed", compatibility = "compatible", consumer = "unknown" }
+findings = ["LOCK_FILTER_UNDECIDED"]
+
+[[case]]
+name = "Unknown lock revision"
+why = "A future format is declined, not guessed"
+check = ["--mode", "consumer", "--config", "manifests/greenlet.toml", "--registry", "snapshots/greenlet.json", "--lock", "derived/future/uv.lock"]
+exit = 2
+checks = { availability = "listed", compatibility = "compatible", consumer = "unknown" }
+findings = ["LOCK_UNSUPPORTED"]
+
+[[case]]
+name = "The locked wheel was yanked"
+why = "Regression: this passed before commit 0f05470"
+check = ["--mode", "consumer", "--config", "manifests/cryptography.toml", "--registry", "derived/cryptography-yanked.json", "--lock", "derived/one-wheel/uv.lock"]
+exit = 1
+checks = { availability = "listed", compatibility = "compatible", consumer = "lock_gap" }
+findings = ["LOCK_GAP"]
+
+[[case]]
+name = "Only one of several wheels compared"
+why = "Regression: content was called verified before commit 0f05470"
+check = ["--mode", "consumer", "--config", "manifests/cryptography-verified.toml", "--registry", "snapshots/cryptography.json", "--lock", "derived/one-wheel/uv.lock"]
+exit = 2
+checks = { availability = "listed", content = "unknown", compatibility = "compatible", consumer = "covered" }
+findings = ["CONTENT_UNVERIFIED"]

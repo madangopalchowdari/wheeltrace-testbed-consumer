@@ -1,0 +1,4 @@
+derived/
+.venv/
+__pycache__/
+results/
